@@ -1,0 +1,20 @@
+service: serverless-photo-upload-app
+
+provider:
+  name: aws
+  runtime: python3.9
+  region: ap-south-1
+  environment:
+    BUCKET_NAME: ${env:BUCKET_NAME}
+
+functions:
+  upload:
+    handler: handler.lambda_handler
+    timeout: 30
+    events:
+      - httpApi:
+          path: /upload
+          method: post
+
+custom:
+  pythonRequirements: {}

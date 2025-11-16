@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beautiful Photo Upload</title>
+
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+    body {
+        margin: 0;
+        height: 100vh;
+        background: radial-gradient(circle at 20% 20%, #ff99f7, #6a5bff, #0f0226);
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: "Poppins", sans-serif;
+        position: relative;
+    }
+
+    /* Floating neon balls */
+    .orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(80px);
+        animation: float 8s ease-in-out infinite alternate;
+    }
+    .orb1 { width: 280px; height: 280px; background: #ff66cc; top: 10%; left: 10%; }
+    .orb2 { width: 350px; height: 350px; background: #6b5bff; bottom: 10%; right: 15%; animation-delay: 1s; }
+    @keyframes float {
+        from { transform: translateY(0px); }
+        to { transform: translateY(-40px); }
+    }
+
+    /* Glassmorphism Card */
+    .card {
+        width: 430px;
+        padding: 32px;
+        border-radius: 28px;
+        background: rgba(255,255,255,0.14);
+        backdrop-filter: blur(22px);
+        border: 1px solid rgba(255,255,255,0.25);
+        box-shadow: 0 18px 60px rgba(0,0,0,0.45);
+        text-align: center;
+        color: white;
+        position: relative;
+        z-index: 2;
+        animation: fadeIn 1s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(40px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+        margin-bottom: 10px;
+        font-size: 28px;
+        font-weight: 700;
+        text-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+
+    p {
+        opacity: 0.9;
+        font-weight: 300;
+        margin-bottom: 20px;
+    }
+
+    /* Upload Box */
+    .upload-box {
+        padding: 40px 20px;
+        border: 2px dashed rgba(255,255,255,0.7);
+        border-radius: 20px;
+        background: rgba(255,255,255,0.08);
+        cursor: pointer;
+        transition: 0.4s;
+        font-size: 16px;
+    }
+
+    .upload-box:hover {
+        background: rgba(255,255,255,0.2);
+        border-color: #ff99f7;
+        transform: scale(1.04);
+        box-shadow: 0 0 20px #ff99f7;
+    }
+
+    input[type="file"] { display: none; }
+
+    /* Preview Image */
+    #preview {
+        width: 100%;
+        max-height: 240px;
+        object-fit: contain;
+        margin-top: 20px;
+        border-radius: 16px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        display: none;
+        animation: fadeIn 0.6s ease;
+    }
+
+    /* Upload Button */
+    button {
+        margin-top: 20px;
+        width: 100%;
+        padding: 15px;
+        border: none;
+        border-radius: 16px;
+        font-size: 17px;
+        font-weight: 600;
+        background: linear-gradient(135deg, #ff66cc, #8b6bff);
+        color: white;
+        cursor: pointer;
+        box-shadow: 0 8px 22px rgba(0,0,0,0.3);
+        transition: 0.3s;
+    }
+
+    button:hover {
+        transform: translateY(-4px) scale(1.03);
+        box-shadow: 0 12px 28px rgba(0,0,0,0.35), 0 0 18px #ff99f7;
+    }
+
+    #result {
+        margin-top: 15px;
+        font-size: 15px;
+        opacity: 0.9;
+    }
+</style>
+
+</head>
+<body>
+
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<div class="card">
+    <h2>Upload Your Photo</h2>
+    <p>Choose an image and upload to your AWS Serverless App</p>
+
+    <label class="upload-box" for="fileInput">
+        🌈 <br><br>
+        <b>Click to Select Image</b> <br>
+        JPG • PNG • JPEG
+    </label>
+
+    <input type="file" id="fileInput" accept="image/*" onchange="showPreview()">
+
+    <img id="preview" />
+
+    <button onclick="uploadPhoto()">Upload Photo</button>
+
+    <p id="result"></p>
+</div>
+
+<script>
+function showPreview() {
+    const file = document.getElementById("fileInput").files[0];
+    const preview = document.getElementById("preview");
+
+    if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+    }
+}
+
+async function uploadPhoto() {
+    const fileInput = document.getElementById("fileInput");
+    const result = document.getElementById("result");
+
+    if (!fileInput.files.length) {
+        result.innerText = "Please select an image!";
+        return;
+    }
+
+    const file = fileInput.files[0];
+
+    const apiUrl = "https://2qbtlo6oif.execute-api.ap-south-1.amazonaws.com/upload";
+
+    try {
+        const response = await fetch(apiUrl, {
+            method: "POST",
+            body: file
+        });
+
+        const text = await response.text();
+        result.innerText = "Server Response: " + text;
+    } 
+    catch (error) {
+        result.innerText = "Error: " + error;
+    }
+}
+</script>
+
+</body>
+</html>
